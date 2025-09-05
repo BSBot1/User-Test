@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Offline Users Count</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin-top: 5rem;
+    }
+    #count {
+      font-size: 3rem;
+      margin-top: 1rem;
+      color: darkblue;
+    }
+  </style>
+</head>
+<body>
+  <h1>Aktuelle Nutzerzahl</h1>
+  <div id="count">Lade…</div>
+
+  <script>
+    const BASE = "https://offline-users-count-default-rtdb.europe-west1.firebasedatabase.app";
+    const PATH = "/counters/offline/total.json";
+
+    // Schritt 1: Zähler um 1 erhöhen
+    fetch(BASE + PATH + "?print=silent", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-HTTP-Method-Override": "PATCH"   // wichtig, falls PATCH blockiert
+      },
+      body: JSON.stringify({ ".sv": { "increment": 1 } })
+    }).then(() => {
+      // Schritt 2: neuen Wert holen
+      return fetch(BASE + PATH).then(r => r.json());
+    }).then(total => {
+      document.getElementById("count").textContent = total;
+    }).catch(err => {
+      document.getElementById("count").textContent = "Fehler";
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
